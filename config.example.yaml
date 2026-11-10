@@ -716,6 +716,7 @@ upstream:
 #     - name: gemini-1
 #       priority: 0 # larger values take precedence when selecting credentials
 #       prefix: "test" # optional: require calls like "test/gemini-3-pro-preview" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       request-scoped-errors: # optional: custom rules to classify upstream errors by status and body patterns
@@ -781,6 +782,7 @@ upstream:
 #   interactions:
 #     - name: interactions-1
 #       prefix: "native" # optional: require calls like "native/gemini-3-pro-preview" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       request-scoped-errors: # optional: custom rules to classify upstream errors by status and body patterns
@@ -815,6 +817,7 @@ upstream:
 #   vertex:
 #     - name: vertex-1
 #       prefix: "test"                              # optional: require calls like "test/vertex-pro" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false                       # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3                             # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       request-scoped-errors:                       # optional: custom rules to classify upstream errors by status and body patterns
@@ -854,6 +857,7 @@ upstream:
 #   codex:
 #     - name: codex-1
 #       prefix: "test" # optional: require calls like "test/gpt-5-codex" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       disable-image-generation: "chat" # optional override (false, true, "chat", "passthrough"); omit to inherit global multimedia.disable-image-generation (also supported per key)
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
@@ -919,6 +923,7 @@ upstream:
 #         - api-key: "sk-atSM..." # use the official claude API key, no need to set the base url
 #     - name: claude-2
 #       prefix: "test" # optional: require calls like "test/claude-sonnet-latest" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       request-scoped-errors: # optional: custom rules to classify upstream errors by status and body patterns
@@ -1046,6 +1051,7 @@ upstream:
 #   xai:
 #     - name: xai-1
 #       prefix: "xai" # optional: require calls like "xai/grok-4.5" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       request-scoped-errors: # optional: custom rules to classify upstream errors by status and body patterns
@@ -1084,6 +1090,7 @@ upstream:
 #   meta:
 #     - name: meta-1
 #       prefix: "meta" # optional: require calls like "meta/muse-spark-1.3" to target this credential
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       disable-cooling: false # optional override: true disables cooling, false enables it; omit to inherit global
 #       request-retry: 3 # optional per-auth override; 0 disables additional rounds; omit or set < 0 to inherit global
 #       base-url: "https://api.meta.ai/v1" # optional: defaults to https://api.meta.ai/v1
@@ -1103,6 +1110,7 @@ upstream:
 #     - name: "openrouter" # The name of the provider; it will be used in the user agent and other places.
 #       disabled: false # optional: set to true to disable this provider without removing it
 #       prefix: "test" # optional: require calls like "test/kimi-k2" to target this provider's credentials
+#       force-model-prefix: false # optional: true routes this credential only through prefixed model IDs, even when routing.force-model-prefix is false
 #       base-url: "https://openrouter.ai/api/v1" # The base URL of the provider.
 #       support-prompt-cache-key: false # optional: derive prompt_cache_key for requests from all input protocols
 #       disable-cooling: false # optional provider override: true disables cooling, false enables it; omit to inherit global

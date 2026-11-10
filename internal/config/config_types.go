@@ -1088,6 +1088,9 @@ type ClaudeKey struct {
 	// Prefix optionally namespaces models for this credential (e.g., "teamA/claude-sonnet-4").
 	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
 
+	// ForceModelPrefix publishes only prefixed model IDs for this credential, even when routing.force-model-prefix is false.
+	ForceModelPrefix bool `yaml:"force-model-prefix,omitempty" json:"force-model-prefix,omitempty"`
+
 	// BaseURL is the base URL for the Claude API endpoint.
 	// If empty, the default Claude API URL will be used.
 	BaseURL string `yaml:"base-url" json:"base-url"`
@@ -1212,6 +1215,9 @@ type CodexKey struct {
 
 	// Prefix optionally namespaces models for this credential (e.g., "teamA/gpt-5-codex").
 	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
+
+	// ForceModelPrefix publishes only prefixed model IDs for this credential, even when routing.force-model-prefix is false.
+	ForceModelPrefix bool `yaml:"force-model-prefix,omitempty" json:"force-model-prefix,omitempty"`
 
 	// BaseURL is the base URL for the Codex API endpoint.
 	// If empty, the default Codex API URL will be used.
@@ -1344,6 +1350,9 @@ type GeminiKey struct {
 	// Prefix optionally namespaces models for this credential (e.g., "teamA/gemini-3-pro-preview").
 	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
 
+	// ForceModelPrefix publishes only prefixed model IDs for this credential, even when routing.force-model-prefix is false.
+	ForceModelPrefix bool `yaml:"force-model-prefix,omitempty" json:"force-model-prefix,omitempty"`
+
 	// BaseURL optionally overrides the Gemini API endpoint.
 	BaseURL string `yaml:"base-url,omitempty" json:"base-url,omitempty"`
 
@@ -1440,6 +1449,9 @@ type OpenAICompatibility struct {
 
 	// Prefix optionally namespaces model aliases for this provider (e.g., "teamA/kimi-k2").
 	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
+
+	// ForceModelPrefix publishes only prefixed model IDs for this credential, even when routing.force-model-prefix is false.
+	ForceModelPrefix bool `yaml:"force-model-prefix,omitempty" json:"force-model-prefix,omitempty"`
 
 	// BaseURL is the base URL for the external OpenAI-compatible API endpoint.
 	BaseURL string `yaml:"base-url" json:"base-url"`

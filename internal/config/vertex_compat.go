@@ -28,6 +28,9 @@ type VertexCompatKey struct {
 	// Prefix optionally namespaces model aliases for this credential (e.g., "teamA/vertex-pro").
 	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
 
+	// ForceModelPrefix publishes only prefixed model IDs for this credential, even when routing.force-model-prefix is false.
+	ForceModelPrefix bool `yaml:"force-model-prefix,omitempty" json:"force-model-prefix,omitempty"`
+
 	// BaseURL optionally overrides the Vertex-compatible API endpoint.
 	// When it contains a "/publishers/" segment it is used as the full resource
 	// prefix (e.g. "https://aiplatform.googleapis.com/v1/projects/{p}/locations/{l}/publishers/google/models")

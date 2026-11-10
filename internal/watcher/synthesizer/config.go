@@ -162,6 +162,9 @@ func (s *ConfigSynthesizer) synthesizeGeminiKeyEntries(ctx *SynthesisContext, en
 		if entry.Priority != 0 {
 			attrs["priority"] = strconv.Itoa(entry.Priority)
 		}
+		if entry.ForceModelPrefix {
+			attrs["force_model_prefix"] = "true"
+		}
 		credentials.ApplyWeight(entry.Weight, attrs)
 		if base != "" {
 			attrs["base_url"] = base
@@ -230,6 +233,9 @@ func (s *ConfigSynthesizer) synthesizeClaudeKeys(ctx *SynthesisContext) []Config
 		addRequestScopedErrorsToMetadata(ck.RequestScopedErrors, metadata)
 		if ck.Priority != 0 {
 			attrs["priority"] = strconv.Itoa(ck.Priority)
+		}
+		if ck.ForceModelPrefix {
+			attrs["force_model_prefix"] = "true"
 		}
 		credentials.ApplyWeight(ck.Weight, attrs)
 		if base != "" {
@@ -313,6 +319,9 @@ func (s *ConfigSynthesizer) synthesizeCodexStyleKeys(ctx *SynthesisContext, entr
 		if entry.Priority != 0 {
 			attrs["priority"] = strconv.Itoa(entry.Priority)
 		}
+		if entry.ForceModelPrefix {
+			attrs["force_model_prefix"] = "true"
+		}
 		credentials.ApplyWeight(entry.Weight, attrs)
 		if baseURL != "" {
 			attrs["base_url"] = baseURL
@@ -394,6 +403,9 @@ func (s *ConfigSynthesizer) synthesizeOpenAICompat(ctx *SynthesisContext) []Conf
 			if compat.Priority != 0 {
 				attrs["priority"] = strconv.Itoa(compat.Priority)
 			}
+			if compat.ForceModelPrefix {
+				attrs["force_model_prefix"] = "true"
+			}
 			credentials.ApplyWeight(entry.Weight, attrs)
 			if key != "" {
 				attrs["api_key"] = key
@@ -445,6 +457,9 @@ func (s *ConfigSynthesizer) synthesizeOpenAICompat(ctx *SynthesisContext) []Conf
 			addRequestScopedErrorsToMetadata(compat.RequestScopedErrors, metadata)
 			if compat.Priority != 0 {
 				attrs["priority"] = strconv.Itoa(compat.Priority)
+			}
+			if compat.ForceModelPrefix {
+				attrs["force_model_prefix"] = "true"
 			}
 			if hash := diff.ComputeOpenAICompatModelsHash(compat.Models); hash != "" {
 				attrs["models_hash"] = hash
@@ -500,6 +515,9 @@ func (s *ConfigSynthesizer) synthesizeVertexCompat(ctx *SynthesisContext) []Conf
 		}
 		if compat.Priority != 0 {
 			attrs["priority"] = strconv.Itoa(compat.Priority)
+		}
+		if compat.ForceModelPrefix {
+			attrs["force_model_prefix"] = "true"
 		}
 		credentials.ApplyWeight(compat.Weight, attrs)
 		if key != "" {
