@@ -372,8 +372,8 @@ func TestApplyModelPrefixes_RewritesModelInfoNameForGeminiEndpoints(t *testing.T
 		if prefixed.Name != "models/gcp/gemini-4-argon" {
 			t.Fatalf("gcp/gemini-4-argon Name = %q, want models/gcp/gemini-4-argon", prefixed.Name)
 		}
-		if prefixed.DisplayName != "Gemini 4 Argon" {
-			t.Fatalf("gcp/gemini-4-argon DisplayName = %q, want Gemini 4 Argon", prefixed.DisplayName)
+		if prefixed.DisplayName != "Gemini 4 Argon (gcp)" {
+			t.Fatalf("gcp/gemini-4-argon DisplayName = %q, want Gemini 4 Argon (gcp)", prefixed.DisplayName)
 		}
 		if prefixed.MetadataModelID != "gemini-4-argon" {
 			t.Fatalf("gcp/gemini-4-argon MetadataModelID = %q, want gemini-4-argon", prefixed.MetadataModelID)

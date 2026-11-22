@@ -3241,7 +3241,7 @@ func TestThinkingE2EClaudeAdaptive_Body(t *testing.T) {
 			model:       "claude-opus-4-6-model",
 			inputJSON:   `{"model":"claude-opus-4-6-model","contents":[{"role":"user","parts":[{"text":"hi"}]}],"generationConfig":{"thinkingConfig":{"thinkingBudget":32768}}}`,
 			expectField: "output_config.effort",
-			expectValue: "high",
+			expectValue: "max",
 			expectErr:   false,
 		},
 		{

@@ -1,7 +1,7 @@
 services:
   cli-proxy-api:
-    image: ${CLI_PROXY_IMAGE:-eceasy/cli-proxy-api:latest}
-    pull_policy: always
+    image: ${CLI_PROXY_IMAGE:-cli-proxy-api:v8.0.77-xhigh}
+    pull_policy: never
     build:
       context: .
       dockerfile: Dockerfile
@@ -16,8 +16,9 @@ services:
       DEPLOY: ${DEPLOY:-}
       TZ: ${TZ:-Asia/Shanghai}
     ports:
+      # 8317 = OpenAI 호환 API (rag-studio 가 이 포트로 붙는다).
+      # 8085 는 rag-studio API 와 충돌하므로 매핑 제외. 나머지는 OAuth 콜백/보조 포트.
       - "8317:8317"
-      - "8085:8085"
       - "1455:1455"
       - "54545:54545"
       - "51121:51121"
@@ -27,4 +28,5 @@ services:
       - ${CLI_PROXY_AUTH_PATH:-./auths}:/root/.cli-proxy-api
       - ${CLI_PROXY_LOG_PATH:-./logs}:/CLIProxyAPI/logs
       - ${CLI_PROXY_PLUGIN_PATH:-./plugins}:/CLIProxyAPI/plugins
+      - ${CLI_PROXY_MANAGEMENT_PATH:-../../personal/cli-proxy-quota/.local/management.html}:/CLIProxyAPI/static/management.html:ro
     restart: unless-stopped

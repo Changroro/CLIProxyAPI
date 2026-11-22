@@ -315,7 +315,7 @@ func TestApplyThinking_ClaudeHybridUsesNearestEffortForTranslatedBudget(t *testi
 		budget     string
 		wantEffort string
 	}{
-		{budget: "32768", wantEffort: "high"},
+		{budget: "32768", wantEffort: "max"},
 		{budget: "32769", wantEffort: "max"},
 	} {
 		t.Run(tt.budget, func(t *testing.T) {

@@ -80,10 +80,10 @@ func TestResolveDevinChatModelUID(t *testing.T) {
 			want:          "swe-2-medium",
 		},
 		{
-			name:          "swe-2 with xhigh maps to high on a tie",
+			name:          "swe-2 with xhigh keeps the high intent at max",
 			rawModel:      "swe-2",
 			thinkingLevel: "xhigh",
-			want:          "swe-2-high",
+			want:          "swe-2-max",
 		},
 		{
 			name:          "swe-2 request max",
@@ -98,10 +98,10 @@ func TestResolveDevinChatModelUID(t *testing.T) {
 			want:          "swe-2-max",
 		},
 		{
-			name:          "swe-2 numeric suffix overrides body effort and prefers the lower level on ties",
+			name:          "swe-2 numeric suffix overrides body effort and keeps the xhigh intent at max",
 			rawModel:      "swe-2(32768)",
 			thinkingLevel: "max",
-			want:          "swe-2-high",
+			want:          "swe-2-max",
 		},
 		{
 			name:         "fable-5-1 budget tokens maps to max",

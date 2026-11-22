@@ -287,8 +287,17 @@ func lowestSupportedLevel(supported []string) (ThinkingLevel, bool) {
 	return "", false
 }
 
+// highIntentClampOrder lists the preferred fallbacks for the two top levels,
+// matching mapConfiguredHighIntent: a request for more than high should keep
+// as much of that intent as the model allows before degrading to high.
+var highIntentClampOrder = map[ThinkingLevel][]ThinkingLevel{
+	LevelXHigh: {LevelXHigh, LevelMax, LevelHigh},
+	LevelMax:   {LevelMax, LevelXHigh, LevelHigh},
+}
+
 // ClampLevel clamps the given level to the nearest supported level.
-// On tie, prefers the lower level.
+// xhigh and max follow highIntentClampOrder; other levels pick the nearest
+// supported level and prefer the lower one on tie.
 func ClampLevel(level ThinkingLevel, modelInfo *registry.ModelInfo, provider string) ThinkingLevel {
 	model := "unknown"
 	var supported []string
@@ -303,6 +312,13 @@ func ClampLevel(level ThinkingLevel, modelInfo *registry.ModelInfo, provider str
 
 	if len(supported) == 0 || isLevelSupported(string(level), supported) {
 		return level
+	}
+
+	for _, candidate := range highIntentClampOrder[ThinkingLevel(strings.ToLower(strings.TrimSpace(string(level))))] {
+		if isLevelSupported(string(candidate), supported) {
+			logLevelClamp(provider, model, level, candidate)
+			return candidate
+		}
 	}
 
 	pos := levelIndex(string(level))
@@ -321,15 +337,19 @@ func ClampLevel(level ThinkingLevel, modelInfo *registry.ModelInfo, provider str
 
 	if bestIdx >= 0 {
 		clamped := standardLevelOrder[bestIdx]
-		log.WithFields(log.Fields{
-			"provider":       provider,
-			"model":          model,
-			"original_value": string(level),
-			"clamped_to":     string(clamped),
-		}).Debug("thinking: level clamped |")
+		logLevelClamp(provider, model, level, clamped)
 		return clamped
 	}
 	return level
+}
+
+func logLevelClamp(provider, model string, original, clamped ThinkingLevel) {
+	log.WithFields(log.Fields{
+		"provider":       provider,
+		"model":          model,
+		"original_value": string(original),
+		"clamped_to":     string(clamped),
+	}).Debug("thinking: level clamped |")
 }
 
 // clampBudget clamps a budget value to the model's supported range.
