@@ -191,13 +191,20 @@ oauth:
 	if len(registered) != len(publicIDs) {
 		t.Fatalf("registered %d models, want routes %v", len(registered), publicIDs)
 	}
-	for _, id := range publicIDs {
+	// The first two public IDs are prefixed clones, whose display names carry the prefix.
+	wantDisplayName := func(i int) string {
+		if i < 2 {
+			return "Routing Chat (Copilot) (" + prefix + ")"
+		}
+		return "Routing Chat (Copilot)"
+	}
+	for i, id := range publicIDs {
 		idx := slices.IndexFunc(registered, func(info *ModelInfo) bool { return info.ID == id })
 		if idx < 0 {
 			t.Fatalf("missing model %s in Copilot registration", id)
 		}
 		info := registered[idx]
-		if info.DisplayName != "Routing Chat (Copilot)" || info.SourceModelID != public || info.MetadataModelID != native ||
+		if info.DisplayName != wantDisplayName(i) || info.SourceModelID != public || info.MetadataModelID != native ||
 			info.ContextLength != 32768 || !slices.Contains(info.SupportedInputModalities, "IMAGE") ||
 			info.Thinking == nil || !slices.Equal(info.Thinking.Levels, []string{"low", "high"}) {
 			t.Fatalf("unexpected catalog metadata for %s: %+v", id, info)
@@ -206,9 +213,9 @@ oauth:
 	base := handlers.NewBaseAPIHandlers(&cfg.SDKConfig, manager)
 	catalog := openai.CodexClientModelsResponseForClient(openai.NewOpenAIAPIHandler(base).Models(), "0.153.4", false)
 	entries := catalog["models"].([]map[string]any)
-	for _, id := range publicIDs {
+	for i, id := range publicIDs {
 		if !slices.ContainsFunc(entries, func(entry map[string]any) bool {
-			return entry["slug"] == id && entry["display_name"] == "Routing Chat (Copilot)"
+			return entry["slug"] == id && entry["display_name"] == wantDisplayName(i)
 		}) {
 			t.Fatalf("missing Copilot model %s in Codex client catalog", id)
 		}

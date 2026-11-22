@@ -142,8 +142,8 @@ func TestCopilotPluginCatalogPublishesExecutableRoutes(t *testing.T) {
 				alphaResponse = alias
 			}
 			for _, want := range []struct{ id, native, displayName, effort, responseModel string }{
-				{"team/" + alias, "alpha", "Plugin Alpha (Copilot)", strings.Trim(tc.alphaSuffix, "()"), alphaResponse},
-				{"team/copilot/" + beta, "beta", "Plugin Beta (Copilot)", strings.Trim(tc.betaSuffix, "()"), "beta"},
+				{"team/" + alias, "alpha", "Plugin Alpha (Copilot) (team)", strings.Trim(tc.alphaSuffix, "()"), alphaResponse},
+				{"team/copilot/" + beta, "beta", "Plugin Beta (Copilot) (team)", strings.Trim(tc.betaSuffix, "()"), "beta"},
 			} {
 				if !slices.ContainsFunc(registered, func(info *ModelInfo) bool {
 					return info.ID == want.id && info.SourceModelID == copilot.ModelPrefix+want.native && info.MetadataModelID == want.native && info.DisplayName == want.displayName
