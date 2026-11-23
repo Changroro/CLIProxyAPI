@@ -11,7 +11,7 @@ import (
 // and plan distinct. The legacy email-based format remains the fallback.
 func CredentialFileName(email, planType, hashAccountID string, includeProviderPrefix bool) string {
 	email = strings.TrimSpace(email)
-	plan := normalizePlanTypeForFilename(planType)
+	plan := NormalizePlanTypeForFilename(planType)
 	hashAccountID = strings.TrimSpace(hashAccountID)
 
 	prefix := ""
@@ -31,7 +31,8 @@ func CredentialFileName(email, planType, hashAccountID string, includeProviderPr
 	return fmt.Sprintf("%s-%s-%s.json", prefix, email, plan)
 }
 
-func normalizePlanTypeForFilename(planType string) string {
+// NormalizePlanTypeForFilename returns the plan suffix CredentialFileName uses.
+func NormalizePlanTypeForFilename(planType string) string {
 	planType = strings.TrimSpace(planType)
 	if planType == "" {
 		return ""

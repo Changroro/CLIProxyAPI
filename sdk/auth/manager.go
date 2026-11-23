@@ -176,6 +176,11 @@ func (m *Manager) Login(ctx context.Context, provider string, cfg *config.Config
 	if adoptXAICredential {
 		adoptLegacyXAIFileName(record, legacyXAICredential)
 	}
+	codexPredecessors, errCodexPlan := FindCodexPlanPredecessors(ctx, m.store, record)
+	if errCodexPlan != nil {
+		return record, "", errCodexPlan
+	}
+	AdoptCodexPlanPredecessors(record, codexPredecessors)
 	applyLoginProxyToRecord(record, loginProxyURL)
 
 	savedPath, err := m.store.Save(coreauth.WithAuthCreationIntent(ctx), record)
@@ -204,6 +209,14 @@ func (m *Manager) Login(ctx context.Context, provider string, cfg *config.Config
 		}
 		if errDelete := m.store.Delete(ctx, legacyID); errDelete != nil {
 			return record, savedPath, fmt.Errorf("cliproxy auth: canonical xAI credential saved but legacy credential cleanup failed: %w", errDelete)
+		}
+	}
+	if len(codexPredecessors) > 0 {
+		if strings.TrimSpace(savedPath) == "" {
+			return record, "", fmt.Errorf("cliproxy auth: canonical Codex credential was not persisted; previous plan credential retained")
+		}
+		if errDelete := DeleteCodexPlanPredecessors(ctx, m.store, codexPredecessors); errDelete != nil {
+			return record, savedPath, fmt.Errorf("cliproxy auth: %w", errDelete)
 		}
 	}
 	return record, savedPath, nil

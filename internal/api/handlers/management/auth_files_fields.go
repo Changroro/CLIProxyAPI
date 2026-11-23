@@ -553,6 +553,7 @@ func (h *Handler) saveTokenRecord(ctx context.Context, record *coreauth.Auth) (s
 	var legacyClaudeCredential *coreauth.Auth
 	var legacyXAICredential *coreauth.Auth
 	var adoptXAICredential bool
+	var codexPredecessors []*coreauth.Auth
 
 	store := h.tokenStoreWithBaseDir()
 	if store == nil {
@@ -646,6 +647,14 @@ func (h *Handler) saveTokenRecord(ctx context.Context, record *coreauth.Auth) (s
 		if adoptXAICredential {
 			adoptLegacyXAIFileName(record, legacyXAICredential)
 		}
+		if !isTargeted {
+			var errCodexPlan error
+			codexPredecessors, errCodexPlan = sdkAuth.FindCodexPlanPredecessors(ctx, store, record)
+			if errCodexPlan != nil {
+				return "", errCodexPlan
+			}
+			sdkAuth.AdoptCodexPlanPredecessors(record, codexPredecessors)
+		}
 		if h.postAuthHook != nil {
 			if errHook := h.postAuthHook(ctx, record); errHook != nil {
 				return "", fmt.Errorf("post-auth hook failed: %w", errHook)
@@ -678,6 +687,14 @@ func (h *Handler) saveTokenRecord(ctx context.Context, record *coreauth.Auth) (s
 		}
 		if errDelete := store.Delete(ctx, legacyID); errDelete != nil {
 			return savedPath, fmt.Errorf("canonical xAI credential saved but legacy credential cleanup failed: %w", errDelete)
+		}
+	}
+	if len(codexPredecessors) > 0 {
+		if strings.TrimSpace(savedPath) == "" {
+			return "", fmt.Errorf("canonical Codex credential was not persisted; previous plan credential retained")
+		}
+		if errDelete := sdkAuth.DeleteCodexPlanPredecessors(ctx, store, codexPredecessors); errDelete != nil {
+			return savedPath, errDelete
 		}
 	}
 	if h.postAuthPersistHook != nil {
