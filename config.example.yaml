@@ -569,6 +569,11 @@ upstream:
     # than cooling down the entire credential across all sibling models.
     # Default: false
     model-level-cooling: false
+    # Re-check ChatGPT OAuth credentials whose quota cooldown has more than this many seconds
+    # left against the ChatGPT usage endpoint, and clear the cooldown once the 5h/weekly windows
+    # are below 100% again (e.g. after a reset credit or an early upstream reset). 0 disables it.
+    # Default: 0
+    quota-recheck-seconds: 0
 
   claude:
     # When true, scope quota cooldowns to the requested model rather than cooling down

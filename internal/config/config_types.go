@@ -466,6 +466,10 @@ type CodexConfig struct {
 	// ModelLevelCooling scopes Codex usage_limit_reached quota cooldowns to the requested model
 	// rather than cooling down the entire credential across all sibling models.
 	ModelLevelCooling bool `yaml:"model-level-cooling" json:"model-level-cooling"`
+	// QuotaRecheckSeconds re-checks OAuth credentials held in a quota cooldown longer than this many
+	// seconds against the ChatGPT usage endpoint and clears the cooldown once the usage windows are
+	// open again (for example after a reset credit or an early upstream reset). 0 disables it.
+	QuotaRecheckSeconds int `yaml:"quota-recheck-seconds" json:"quota-recheck-seconds"`
 	// LiveMediaRelay terminates and relays Codex Live WebRTC media in this process.
 	LiveMediaRelay CodexLiveMediaRelayConfig `yaml:"live-media-relay" json:"live-media-relay"`
 	// ResponseSteering enables full-duplex Codex WebSockets, bound to one

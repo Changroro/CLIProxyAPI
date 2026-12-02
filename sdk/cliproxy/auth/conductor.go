@@ -319,6 +319,8 @@ type Manager struct {
 	// Auto refresh state
 	refreshCancel context.CancelFunc
 	refreshLoop   *authAutoRefreshLoop
+	// quotaRecheckCancel stops the quota re-check loop started by StartQuotaRecheck.
+	quotaRecheckCancel context.CancelFunc
 	// refreshJobs retains queued and running jobs across loop restarts under m.mu.
 	refreshJobs map[string]*authRefreshJob
 	// deferredRefreshLog deduplicates visible refresh deferral logs per credential under m.mu.
