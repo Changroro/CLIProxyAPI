@@ -14,7 +14,7 @@ services:
     #   - .env
     environment:
       DEPLOY: ${DEPLOY:-}
-      TZ: ${TZ:-Asia/Shanghai}
+      TZ: ${TZ:-Asia/Seoul}
     ports:
       # 8317 = OpenAI 호환 API (rag-studio 가 이 포트로 붙는다).
       # 8085 는 rag-studio API 와 충돌하므로 매핑 제외. 나머지는 OAuth 콜백/보조 포트.
