@@ -1,6 +1,6 @@
 services:
   cli-proxy-api:
-    image: ${CLI_PROXY_IMAGE:-cli-proxy-api:v8.1.25-xhigh}
+    image: ${CLI_PROXY_IMAGE:-cli-proxy-api:v8.1.31-xhigh}
     pull_policy: never
     build:
       context: .
