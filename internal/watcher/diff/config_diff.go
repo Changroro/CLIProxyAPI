@@ -235,6 +235,9 @@ func BuildConfigChangeDetails(oldCfg, newCfg *config.Config) []string {
 	if oldCfg.Client.Codex.WebSearchResultCache.Limit != newCfg.Client.Codex.WebSearchResultCache.Limit {
 		changes = append(changes, fmt.Sprintf("client.codex.web-search-result-cache.limit: %d -> %d", oldCfg.Client.Codex.WebSearchResultCache.Limit, newCfg.Client.Codex.WebSearchResultCache.Limit))
 	}
+	if !reflect.DeepEqual(oldCfg.Codex.PlanPrefix, newCfg.Codex.PlanPrefix) {
+		changes = append(changes, "codex.plan-prefix: updated")
+	}
 	if oldCfg.Codex.QuotaRecheckSeconds != newCfg.Codex.QuotaRecheckSeconds {
 		changes = append(changes, fmt.Sprintf("codex.quota-recheck-seconds: %d -> %d", oldCfg.Codex.QuotaRecheckSeconds, newCfg.Codex.QuotaRecheckSeconds))
 	}

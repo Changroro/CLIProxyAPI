@@ -574,6 +574,12 @@ upstream:
     # are below 100% again (e.g. after a reset credit or an early upstream reset). 0 disables it.
     # Default: 0
     quota-recheck-seconds: 0
+    # Prefix ChatGPT OAuth credentials by their plan_type (read from the token on login/refresh)
+    # instead of the prefix stored in each auth file. Swapping seats between accounts then moves
+    # the alias on the next token refresh; an unmapped plan_type routes with no prefix.
+    # plan-prefix:
+    #   self_serve_business_prolite: pro_10x
+    #   team: plus_5x
 
   claude:
     # When true, scope quota cooldowns to the requested model rather than cooling down

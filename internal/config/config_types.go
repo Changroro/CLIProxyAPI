@@ -470,6 +470,9 @@ type CodexConfig struct {
 	// seconds against the ChatGPT usage endpoint and clears the cooldown once the usage windows are
 	// open again (for example after a reset credit or an early upstream reset). 0 disables it.
 	QuotaRecheckSeconds int `yaml:"quota-recheck-seconds" json:"quota-recheck-seconds"`
+	// PlanPrefix maps a ChatGPT OAuth credential's plan_type to the prefix it routes under,
+	// replacing the prefix stored in its auth file. An unmapped plan routes with no prefix.
+	PlanPrefix map[string]string `yaml:"plan-prefix,omitempty" json:"plan-prefix,omitempty"`
 	// LiveMediaRelay terminates and relays Codex Live WebRTC media in this process.
 	LiveMediaRelay CodexLiveMediaRelayConfig `yaml:"live-media-relay" json:"live-media-relay"`
 	// ResponseSteering enables full-duplex Codex WebSockets, bound to one

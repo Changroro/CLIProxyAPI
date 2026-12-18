@@ -236,6 +236,7 @@ func (m *Manager) RegisterFileSnapshotIfAbsent(ctx context.Context, auth *Auth) 
 }
 
 func (m *Manager) registerLocked(ctx context.Context, auth *Auth, releaseMutation func()) (*Auth, error) {
+	m.applyCodexPlanPrefix(auth)
 	auth.localModelManager = nil
 	if m.usesPublishedModelRoutes(auth) {
 		auth.localModelManager = m
@@ -575,6 +576,7 @@ func (m *Manager) updateInternalLockedWithOptions(ctx context.Context, base, aut
 			NormalizeCredentialMetadata(auth.Metadata)
 		}
 	}
+	m.applyCodexPlanPrefix(auth)
 	auth.localModelManager = nil
 	if m.usesPublishedModelRoutes(auth) {
 		auth.localModelManager = m
