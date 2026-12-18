@@ -333,6 +333,8 @@ type Manager struct {
 	// per auth ID so concurrent refreshes, 401 recoveries, and preparations do
 	// not race the same credential.
 	refreshLocks sync.Map
+	// codexPlanSyncs holds the last forced refresh per auth ID triggered by a plan_type mismatch.
+	codexPlanSyncs sync.Map
 	// homePrepareMu guards homePrepareFlights for coalescing concurrent Home
 	// snapshot preparations without reading or mutating local auth state.
 	homePrepareMu      sync.Mutex

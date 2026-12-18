@@ -2376,6 +2376,7 @@ func (m *Manager) markResult(ctx context.Context, result Result) bool {
 			}
 		}
 	}
+	m.syncCodexPlanFromResponse(ctx, result.AuthID)
 	modelKey := canonicalModelKey(result.Model)
 
 	var authSnapshot *Auth
