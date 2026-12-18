@@ -7,8 +7,9 @@ import (
 )
 
 // CredentialFileName returns the filename used to persist Codex OAuth credentials.
-// The account hash is included when available to keep accounts with the same email
-// and plan distinct. The legacy email-based format remains the fallback.
+// The account hash identifies the workspace, so hashed names leave the plan out: a seat swap
+// changes the plan without changing the credential. Without a hash, the plan still tells
+// workspaces apart. The legacy email-based format remains the fallback.
 func CredentialFileName(email, planType, hashAccountID string, includeProviderPrefix bool) string {
 	email = strings.TrimSpace(email)
 	plan := NormalizePlanTypeForFilename(planType)
@@ -20,10 +21,7 @@ func CredentialFileName(email, planType, hashAccountID string, includeProviderPr
 	}
 
 	if hashAccountID != "" {
-		if plan == "" {
-			return fmt.Sprintf("%s-%s-%s.json", prefix, hashAccountID, email)
-		}
-		return fmt.Sprintf("%s-%s-%s-%s.json", prefix, hashAccountID, email, plan)
+		return fmt.Sprintf("%s-%s-%s.json", prefix, hashAccountID, email)
 	}
 	if plan == "" {
 		return fmt.Sprintf("%s-%s.json", prefix, email)

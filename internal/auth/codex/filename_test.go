@@ -12,20 +12,20 @@ func TestCredentialFileName(t *testing.T) {
 		want                  string
 	}{
 		{
-			name:                  "team includes account hash",
+			name:                  "team with account hash leaves the plan out",
 			email:                 "user@example.com",
 			planType:              "team",
 			hashAccountID:         "abc12345",
 			includeProviderPrefix: true,
-			want:                  "codex-abc12345-user@example.com-team.json",
+			want:                  "codex-abc12345-user@example.com.json",
 		},
 		{
-			name:                  "k12 includes account hash",
+			name:                  "k12 with account hash leaves the plan out",
 			email:                 "user@example.com",
 			planType:              "k12",
 			hashAccountID:         "def67890",
 			includeProviderPrefix: true,
-			want:                  "codex-def67890-user@example.com-k12.json",
+			want:                  "codex-def67890-user@example.com.json",
 		},
 		{
 			name:                  "k12 without account hash falls back to email and plan",
@@ -36,12 +36,12 @@ func TestCredentialFileName(t *testing.T) {
 			want:                  "codex-user@example.com-k12.json",
 		},
 		{
-			name:                  "plus includes account hash",
+			name:                  "plus with account hash leaves the plan out",
 			email:                 " user@example.com ",
 			planType:              "Plus",
 			hashAccountID:         " abc12345 ",
 			includeProviderPrefix: true,
-			want:                  "codex-abc12345-user@example.com-plus.json",
+			want:                  "codex-abc12345-user@example.com.json",
 		},
 		{
 			name:                  "plus without account hash falls back to email and plan",
@@ -52,12 +52,12 @@ func TestCredentialFileName(t *testing.T) {
 			want:                  "codex-user@example.com-plus.json",
 		},
 		{
-			name:                  "plan is normalized",
+			name:                  "plan is normalized without account hash",
 			email:                 "user@example.com",
 			planType:              " Team Plan ",
-			hashAccountID:         "abc12345",
+			hashAccountID:         "",
 			includeProviderPrefix: true,
-			want:                  "codex-abc12345-user@example.com-team-plan.json",
+			want:                  "codex-user@example.com-team-plan.json",
 		},
 		{
 			name:                  "account hash is used without plan",

@@ -13,24 +13,23 @@ import (
 )
 
 // FindCodexPlanPredecessors returns stored credentials for the same Codex
-// account (email and account hash) saved under a different plan suffix. The
-// plan is part of the filename, so a re-login after a plan change would
-// otherwise leave the old credential beside the new one.
+// account (email and account hash) saved under a name that still carries a
+// plan suffix. Earlier versions put the plan in the filename, so a re-login
+// would otherwise leave the old credential beside the new one.
 func FindCodexPlanPredecessors(ctx context.Context, store coreauth.Store, target *coreauth.Auth) ([]*coreauth.Auth, error) {
 	if store == nil || target == nil || !strings.EqualFold(strings.TrimSpace(target.Provider), "codex") {
 		return nil, nil
 	}
 	email := metadataStringValue(target.Metadata, "email")
-	plan := codex.NormalizePlanTypeForFilename(metadataStringValue(target.Metadata, "plan_type"))
 	targetName := strings.TrimSpace(target.FileName)
 	if targetName == "" {
 		targetName = strings.TrimSpace(target.ID)
 	}
 	targetBase := filepath.Base(targetName)
-	if email == "" || plan == "" || targetName == "" {
+	if email == "" || targetName == "" {
 		return nil, nil
 	}
-	stem, ok := strings.CutSuffix(targetBase, "-"+plan+".json")
+	stem, ok := strings.CutSuffix(targetBase, ".json")
 	// Only hashed names carry account identity; email-only names may belong to other workspaces.
 	if !ok || !strings.HasPrefix(stem, "codex-") || strings.EqualFold(stem, "codex-"+email) {
 		return nil, nil

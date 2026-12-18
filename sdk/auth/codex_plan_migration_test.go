@@ -12,7 +12,7 @@ import (
 	coreauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
 )
 
-func TestManagerLogin_ReplacesCodexCredentialFromPreviousPlan(t *testing.T) {
+func TestManagerLogin_ReplacesPlanSuffixedCodexCredential(t *testing.T) {
 	authDir := t.TempDir()
 	writeCredential := func(name string, fields map[string]any) string {
 		t.Helper()
@@ -26,13 +26,13 @@ func TestManagerLogin_ReplacesCodexCredentialFromPreviousPlan(t *testing.T) {
 		}
 		return path
 	}
-	oldPath := writeCredential(codex.CredentialFileName("user@example.com", "team", "abcd1234", true), map[string]any{
+	oldPath := writeCredential("codex-abcd1234-user@example.com-team.json", map[string]any{
 		"type": "codex", "email": "user@example.com", "plan_type": "team", "access_token": "old-token", "prefix": "plus_5x", "priority": float64(2),
 	})
-	otherWorkspace := writeCredential(codex.CredentialFileName("user@example.com", "team", "ffff0000", true), map[string]any{
+	otherWorkspace := writeCredential("codex-ffff0000-user@example.com-team.json", map[string]any{
 		"type": "codex", "email": "user@example.com", "plan_type": "team", "access_token": "other-workspace",
 	})
-	otherEmail := writeCredential(codex.CredentialFileName("other@example.com", "team", "abcd1234", true), map[string]any{
+	otherEmail := writeCredential("codex-abcd1234-other@example.com-team.json", map[string]any{
 		"type": "codex", "email": "other@example.com", "plan_type": "team", "access_token": "other-email",
 	})
 
