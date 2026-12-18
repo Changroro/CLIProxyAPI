@@ -16,8 +16,7 @@ import (
 // Metadata is updated too, so the auth file records the result.
 func (m *Manager) applyCodexPlanPrefix(auth *Auth) {
 	cfg, _ := m.runtimeConfig.Load().(*internalconfig.Config)
-	if cfg == nil || len(cfg.Codex.PlanPrefix) == 0 || auth == nil ||
-		!strings.EqualFold(strings.TrimSpace(auth.Provider), "codex") || auth.AuthKind() == AuthKindAPIKey {
+	if cfg == nil || len(cfg.Codex.PlanPrefix) == 0 || !isCodexOAuth(auth) {
 		return
 	}
 	plan := codexStoredPlan(auth)
@@ -44,7 +43,7 @@ func (m *Manager) applyCodexPlanPrefix(auth *Auth) {
 // codexPlanResyncInterval bounds forced refreshes when a fresh token still reports the old plan.
 const codexPlanResyncInterval = 10 * time.Minute
 
-// syncCodexPlanFromResponse force-refreshes a credential whose X-Codex-Plan-Type response header
+// syncCodexPlanFromResponse force-refreshes the workspace of a credential whose X-Codex-Plan-Type response header
 // disagrees with its stored plan_type, so a seat swap re-prefixes it after its first response
 // instead of waiting for the scheduled refresh. plan_type is bound to the token on disk and only
 // a refresh may rewrite it. Runs async: markResult takes the per-auth gate the refresh needs.
@@ -59,8 +58,22 @@ func (m *Manager) syncCodexPlanFromResponse(ctx context.Context, authID string) 
 	}
 	m.mu.RLock()
 	auth := m.auths[authID]
-	stale := auth != nil && strings.EqualFold(strings.TrimSpace(auth.Provider), "codex") &&
-		auth.AuthKind() != AuthKindAPIKey && codexStoredPlan(auth) != plan
+	stale := isCodexOAuth(auth) && codexStoredPlan(auth) != plan
+	var targets []string
+	if stale {
+		// A seat swap moves every seat of the workspace at once; a sibling in quota cooldown
+		// gets no responses of its own to report it.
+		workspace, _ := auth.Metadata["account_id"].(string)
+		for id, other := range m.auths {
+			if id == authID {
+				targets = append(targets, id)
+			} else if workspace != "" && isCodexOAuth(other) {
+				if otherWorkspace, _ := other.Metadata["account_id"].(string); otherWorkspace == workspace {
+					targets = append(targets, id)
+				}
+			}
+		}
+	}
 	from := ""
 	if stale {
 		from = codexStoredPlan(auth)
@@ -69,18 +82,24 @@ func (m *Manager) syncCodexPlanFromResponse(ctx context.Context, authID string) 
 	if !stale {
 		return
 	}
+	log.WithFields(log.Fields{"auth_id": authID, "stored": from, "upstream": plan}).Info("codex plan_type changed upstream; refreshing workspace tokens to re-apply plan-prefix")
 	now := time.Now()
-	if last, loaded := m.codexPlanSyncs.LoadOrStore(authID, now); loaded {
-		if now.Sub(last.(time.Time)) < codexPlanResyncInterval || !m.codexPlanSyncs.CompareAndSwap(authID, last, now) {
-			return
+	for _, id := range targets {
+		if last, loaded := m.codexPlanSyncs.LoadOrStore(id, now); loaded {
+			if now.Sub(last.(time.Time)) < codexPlanResyncInterval || !m.codexPlanSyncs.CompareAndSwap(id, last, now) {
+				continue
+			}
 		}
+		go func() {
+			if _, errRefresh := m.ForceRefreshAuth(context.Background(), id); errRefresh != nil {
+				log.WithError(errRefresh).WithField("auth_id", id).Warn("codex plan_type refresh failed")
+			}
+		}()
 	}
-	log.WithFields(log.Fields{"auth_id": authID, "stored": from, "upstream": plan}).Info("codex plan_type changed upstream; refreshing token to re-apply plan-prefix")
-	go func() {
-		if _, errRefresh := m.ForceRefreshAuth(context.Background(), authID); errRefresh != nil {
-			log.WithError(errRefresh).WithField("auth_id", authID).Warn("codex plan_type refresh failed")
-		}
-	}()
+}
+
+func isCodexOAuth(auth *Auth) bool {
+	return auth != nil && strings.EqualFold(strings.TrimSpace(auth.Provider), "codex") && auth.AuthKind() != AuthKindAPIKey
 }
 
 func codexStoredPlan(auth *Auth) string {

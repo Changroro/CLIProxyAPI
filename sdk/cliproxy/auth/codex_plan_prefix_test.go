@@ -73,7 +73,7 @@ func assertCodexPrefix(t *testing.T, auth *Auth, prefix string) {
 
 type planRefreshExecutor struct {
 	recordingSIWCExecutor
-	plan      string
+	plans     map[string]string
 	refreshes atomic.Int32
 }
 
@@ -81,7 +81,7 @@ func (e *planRefreshExecutor) Refresh(_ context.Context, auth *Auth) (*Auth, err
 	e.refreshes.Add(1)
 	updated := auth.Clone()
 	updated.Metadata = maps.Clone(auth.Metadata)
-	updated.Metadata["plan_type"] = e.plan
+	updated.Metadata["plan_type"] = e.plans[auth.ID]
 	return updated, nil
 }
 
@@ -97,18 +97,29 @@ func TestCodexPlanPrefixRefreshesOnResponsePlanHeader(t *testing.T) {
 	}
 	m := NewManager(nil, nil, nil)
 	m.SetConfig(cfg)
-	executor := &planRefreshExecutor{recordingSIWCExecutor: recordingSIWCExecutor{id: "codex"}, plan: "team"}
-	m.RegisterExecutor(executor)
-	registered, errRegister := m.Register(context.Background(), &Auth{
-		ID:         "codex-b.json",
-		Provider:   "codex",
-		Metadata:   map[string]any{"type": "codex", "plan_type": "self_serve_business_prolite", "refresh_token": "r", "priority": 5},
-		Attributes: map[string]string{"priority": "5"},
-	})
-	if errRegister != nil {
-		t.Fatalf("Register() error = %v", errRegister)
+	// The seats of one workspace swap: b becomes team, its sibling c (in quota cooldown, so no
+	// responses of its own) becomes prolite.
+	executor := &planRefreshExecutor{
+		recordingSIWCExecutor: recordingSIWCExecutor{id: "codex"},
+		plans:                 map[string]string{"codex-b.json": "team", "codex-c.json": "self_serve_business_prolite"},
 	}
+	m.RegisterExecutor(executor)
+	register := func(id, plan string) *Auth {
+		registered, errRegister := m.Register(context.Background(), &Auth{
+			ID:         id,
+			Provider:   "codex",
+			Metadata:   map[string]any{"type": "codex", "plan_type": plan, "account_id": "ws-1", "refresh_token": "r", "priority": 5},
+			Attributes: map[string]string{"priority": "5"},
+		})
+		if errRegister != nil {
+			t.Fatalf("Register(%s) error = %v", id, errRegister)
+		}
+		return registered
+	}
+	registered := register("codex-b.json", "self_serve_business_prolite")
+	sibling := register("codex-c.json", "team")
 	assertCodexPrefix(t, registered, "pro_10x")
+	assertCodexPrefix(t, sibling, "plus_5x")
 
 	// The seat moved upstream before the scheduled refresh: the response header triggers one now.
 	ctx := internallogging.WithResponseHeadersHolder(context.Background())
@@ -117,19 +128,25 @@ func TestCodexPlanPrefixRefreshesOnResponsePlanHeader(t *testing.T) {
 		m.MarkResult(ctx, Result{AuthID: registered.ID, Provider: "codex", Model: "gpt-5.3-codex", Success: true})
 	}
 
+	waitForCodexPrefix(t, m, registered.ID, "plus_5x")
+	waitForCodexPrefix(t, m, sibling.ID, "pro_10x")
+	if got := executor.refreshes.Load(); got != 2 {
+		t.Fatalf("refreshes = %d, want one per workspace seat for repeated mismatching responses", got)
+	}
+}
+
+func waitForCodexPrefix(t *testing.T, m *Manager, id, prefix string) {
+	t.Helper()
 	deadline := time.Now().Add(2 * time.Second)
 	for {
-		current, _ := m.GetByID(registered.ID)
-		if current != nil && current.Prefix == "plus_5x" {
-			assertCodexPrefix(t, current, "plus_5x")
-			break
+		current, _ := m.GetByID(id)
+		if current != nil && current.Prefix == prefix {
+			assertCodexPrefix(t, current, prefix)
+			return
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("prefix = %q after response header, want plus_5x", current.Prefix)
+			t.Fatalf("%s prefix = %q after response header, want %q", id, current.Prefix, prefix)
 		}
 		time.Sleep(10 * time.Millisecond)
-	}
-	if got := executor.refreshes.Load(); got != 1 {
-		t.Fatalf("refreshes = %d, want 1 for repeated mismatching responses", got)
 	}
 }
